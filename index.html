@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make.com Pricing Workflow — Proposal</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b0f1a;color:#e5e7eb;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  nav{position:fixed;top:0;left:0;right:0;background:rgba(11,15,26,.85);backdrop-filter:blur(12px);border-bottom:1px solid #1f2937;z-index:100;padding:14px 24px}
+  nav .wrap{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  nav .brand{font-weight:700;font-size:15px;letter-spacing:.3px;background:linear-gradient(135deg,#818cf8,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  nav ul{display:flex;list-style:none;gap:22px;flex-wrap:wrap}
+  nav ul a{font-size:13px;color:#9ca3af;transition:color .2s}
+  nav ul a:hover{color:#a5b4fc}
+
+  .container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+  section{padding:90px 0;border-bottom:1px solid #111827}
+  section:last-of-type{border-bottom:none}
+  h2{font-size:30px;font-weight:700;margin-bottom:14px;letter-spacing:-.4px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:600;color:#a5b4fc;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+  .lead{color:#9ca3af;font-size:16px;max-width:680px;margin-bottom:40px}
+
+  .hero{padding:140px 0 100px;text-align:center}
+  .tag{display:inline-block;font-family:monospace;font-size:12px;letter-spacing:3px;color:#10b981;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);padding:8px 16px;border-radius:6px;margin-bottom:24px}
+  .hero h1{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-1.2px;margin-bottom:22px;background:linear-gradient(135deg,#f9fafb 0%,#a5b4fc 60%,#6366f1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{font-size:19px;color:#9ca3af;max-width:680px;margin:0 auto 36px}
+  .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#111827;border:1px solid #1f2937;padding:8px 14px;border-radius:999px;font-size:13px;color:#cbd5e1}
+  .badge svg{width:16px;height:16px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:24px;transition:border-color .2s}
+  .card:hover{border-color:#374151}
+  .card h3{font-size:15px;font-weight:600;margin-bottom:8px;color:#f3f4f6}
+  .card p{font-size:14px;color:#9ca3af}
+
+  .pain .card{display:flex;gap:14px;align-items:flex-start}
+  .dot{flex-shrink:0;width:10px;height:10px;border-radius:50%;margin-top:7px}
+  .dot-red{background:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.5)}
+  .dot-green{background:#10b981;box-shadow:0 0 12px rgba(16,185,129,.5)}
+
+  .solution p{color:#cbd5e1;font-size:16px;margin-bottom:18px;max-width:780px}
+
+  .outputs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+  @media(max-width:720px){.outputs{grid-template-columns:1fr}}
+  .output-card{background:linear-gradient(135deg,rgba(52,168,83,.06),rgba(99,102,241,.04));border:1px solid rgba(52,168,83,.25);border-radius:14px;padding:24px}
+  .output-card.external{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(139,92,246,.05));border-color:rgba(99,102,241,.3)}
+  .output-card h3{font-size:16px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:10px;color:#f3f4f6}
+  .output-card h3 svg{width:22px;height:22px}
+  .output-card p{font-size:14px;color:#cbd5e1;margin-bottom:8px}
+  .output-card ul{list-style:none;font-size:13px;color:#9ca3af;margin-top:8px}
+  .output-card li{padding:4px 0;display:flex;gap:8px}
+  .output-card li::before{content:'•';color:#6366f1}
+
+  .timeline{position:relative;padding-left:36px;max-width:780px}
+  .timeline::before{content:'';position:absolute;left:14px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#6366f1,#1f2937)}
+  .step{position:relative;padding-bottom:24px}
+  .step:last-child{padding-bottom:0}
+  .step .num{position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:50%;background:#0b0f1a;border:2px solid #6366f1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#a5b4fc}
+  .step h4{font-size:15px;font-weight:600;margin-bottom:4px;color:#f3f4f6}
+  .step p{font-size:14px;color:#9ca3af}
+
+  .flow{display:grid;gap:18px;margin-top:20px}
+  .scenario{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:22px}
+  .scenario h4{font-size:14px;font-weight:600;color:#a5b4fc;margin-bottom:14px;text-transform:uppercase;letter-spacing:1px}
+  .nodes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .node{display:inline-flex;align-items:center;gap:8px;background:#0b0f1a;border:1px solid #1f2937;padding:10px 14px;border-radius:10px;font-size:13px;color:#e5e7eb;font-weight:500}
+  .node svg{width:18px;height:18px;flex-shrink:0}
+  .arrow{color:#4b5563;font-size:18px}
+  .trigger{background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(99,102,241,.05));border-color:#4f46e5}
+
+  .delivery .timeline .step .num{background:#1f2937;border-color:#4f46e5;font-size:11px;width:64px;border-radius:14px;left:-70px}
+  .delivery .timeline{padding-left:70px}
+  .delivery .timeline::before{left:14px}
+
+  .cta-box{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.08));border:1px solid transparent;background-clip:padding-box;border-radius:18px;padding:48px;text-align:center;position:relative;overflow:hidden}
+  .cta-box::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;background:linear-gradient(135deg,#6366f1,#8b5cf6,#6366f1);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .cta-box h2{margin-bottom:14px}
+  .cta-box p{color:#cbd5e1;max-width:560px;margin:0 auto 28px}
+  .btn{display:inline-block;background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;padding:14px 32px;border-radius:10px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .2s;border:none;cursor:pointer}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(99,102,241,.35)}
+
+  .price-tag{display:inline-flex;align-items:baseline;gap:8px;background:#0b0f1a;border:1px solid #1f2937;padding:14px 22px;border-radius:12px;margin-top:18px}
+  .price-tag .amount{font-size:28px;font-weight:700;color:#a5b4fc}
+  .price-tag .label{font-size:13px;color:#9ca3af}
+
+  footer{padding:32px 24px;text-align:center;font-size:13px;color:#6b7280;border-top:1px solid #111827}
+
+  @media(max-width:640px){
+    .hero{padding:110px 0 60px}
+    .hero h1{font-size:34px}
+    .hero p{font-size:16px}
+    h2{font-size:24px}
+    section{padding:60px 0}
+    nav ul{gap:14px}
+    nav ul a{font-size:12px}
+    .cta-box{padding:32px 22px}
+  }
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="logo-make" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="8" fill="#6D00CC"/>
+    <path fill="#fff" d="M11 11h3v18h-3zM18.5 11h3v18h-3zM26 11h3v18h-3z"/>
+  </symbol>
+  <symbol id="logo-gdrive" viewBox="0 0 40 36">
+    <path fill="#0066da" d="M3.5 30.5l2.3 4c.5.9 1.2 1.6 2 2.1L16 21.3H0c0 .9.2 1.8.7 2.6l2.8 6.6z"/>
+    <path fill="#00ac47" d="M20 12.7L12 0H8c-.9 0-1.7.2-2.5.6L20 25.4l5.5-9.5L20 12.7z"/>
+    <path fill="#ea4335" d="M32 0h-8l8 13.9 8 13.9 4.1-7.1c.4-.7.6-1.4.6-2.2L32 0z" transform="translate(-12 0)"/>
+    <path fill="#00832d" d="M20 12.7L12 0c-.9 0-1.7.2-2.5.6L20 18l8.5-14.7c-.8-.4-1.6-.6-2.5-.6h-2L20 12.7z" transform="translate(0 -3)"/>
+    <path fill="#2684fc" d="M28 25.4H12L7.8 32.5c.5.3 1.1.5 1.7.5h20.9c.6 0 1.2-.2 1.7-.5L28 25.4z"/>
+    <path fill="#ffba00" d="M36.4 13.9l-5-8.6c-.5-.9-1.2-1.6-2-2.1L20 17.4l8 13.9h11.3c0-.9-.2-1.8-.7-2.6l-2.2-3.7z"/>
+  </symbol>
+  <symbol id="logo-gsheets" viewBox="0 0 40 50">
+    <path fill="#0F9D58" d="M27 0H6C2.7 0 0 2.7 0 6v38c0 3.3 2.7 6 6 6h28c3.3 0 6-2.7 6-6V13L27 0z"/>
+    <path fill="#87CEAC" d="M27 0v9c0 2.2 1.8 4 4 4h9L27 0z"/>
+    <rect x="8" y="20" width="24" height="18" fill="#fff"/>
+    <rect x="8" y="20" width="24" height="3" fill="#0F9D58"/>
+    <line x1="16" y1="20" x2="16" y2="38" stroke="#0F9D58" stroke-width="1"/>
+    <line x1="24" y1="20" x2="24" y2="38" stroke="#0F9D58" stroke-width="1"/>
+    <line x1="8" y1="28" x2="32" y2="28" stroke="#0F9D58" stroke-width="1"/>
+    <line x1="8" y1="33" x2="32" y2="33" stroke="#0F9D58" stroke-width="1"/>
+  </symbol>
+  <symbol id="logo-api" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="8" fill="#0EA5E9"/>
+    <text x="20" y="26" font-family="monospace" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">API</text>
+  </symbol>
+  <symbol id="logo-rules" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="8" fill="#F59E0B"/>
+    <path fill="#fff" d="M10 12h20v2H10zM10 19h14v2H10zM10 26h18v2H10z"/>
+    <circle cx="32" cy="20" r="2" fill="#fff"/>
+    <circle cx="32" cy="27" r="2" fill="#fff"/>
+    <circle cx="32" cy="13" r="2" fill="#fff"/>
+  </symbol>
+  <symbol id="logo-trigger" viewBox="0 0 24 24">
+    <path fill="#a5b4fc" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>
+  </symbol>
+  <symbol id="logo-doc" viewBox="0 0 40 50">
+    <path fill="#94a3b8" d="M27 0H6C2.7 0 0 2.7 0 6v38c0 3.3 2.7 6 6 6h28c3.3 0 6-2.7 6-6V13L27 0z"/>
+    <path fill="#cbd5e1" d="M27 0v9c0 2.2 1.8 4 4 4h9L27 0z"/>
+    <rect x="8" y="22" width="24" height="2" fill="#fff"/>
+    <rect x="8" y="28" width="24" height="2" fill="#fff"/>
+    <rect x="8" y="34" width="16" height="2" fill="#fff"/>
+  </symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Flowtive · Proposal</div>
+    <ul>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#outputs">Outputs</a></li>
+      <li><a href="#flow">Flow</a></li>
+      <li><a href="#delivery">Delivery</a></li>
+      <li><a href="#next">Next Step</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="tag">MAKE.COM · PRICING AUTOMATION</div>
+    <h1>An Automated Pricing Workflow That Runs the Moment a Cost File Lands in Drive</h1>
+    <p>I will build a Make.com scenario that watches your Drive folder, pulls in your second data source, applies your pricing rules exactly as specified, and outputs two clean Google Sheets without anyone touching a keyboard.</p>
+    <div class="badges">
+      <span class="badge"><svg><use href="#logo-make"/></svg>Make.com</span>
+      <span class="badge"><svg><use href="#logo-gdrive"/></svg>Google Drive</span>
+      <span class="badge"><svg><use href="#logo-gsheets"/></svg>Google Sheets</span>
+      <span class="badge"><svg><use href="#logo-api"/></svg>Third-Party API</span>
+    </div>
+  </div>
+</section>
+
+<section id="problem" class="pain">
+  <div class="container">
+    <span class="eyebrow">The Situation</span>
+    <h2>What's Likely Slowing You Down</h2>
+    <p class="lead">Reading the brief, this is where I expect the current process is costing you time and accuracy.</p>
+    <div class="grid">
+      <div class="card"><span class="dot dot-red"></span><div><h3>Manual cost-to-price math every cycle</h3><p>Someone opens the cost file, runs formulas, and applies rules by hand. The work repeats every time a new file arrives.</p></div></div>
+      <div class="card"><span class="dot dot-red"></span><div><h3>Two data sources never line up cleanly</h3><p>Costs come from one place, the second feed from another. Merging them by hand is slow and easy to get wrong.</p></div></div>
+      <div class="card"><span class="dot dot-red"></span><div><h3>One spreadsheet has to serve two audiences</h3><p>The internal version needs every field. The external version must hide margins and internal codes. Today both probably live as fragile tabs in the same file.</p></div></div>
+      <div class="card"><span class="dot dot-red"></span><div><h3>The trigger is a person remembering</h3><p>The cycle only starts when someone notices the new file. Late starts mean late pricing out the door.</p></div></div>
+      <div class="card"><span class="dot dot-red"></span><div><h3>Pricing rules drift over time</h3><p>When the logic lives in someone's head or a hidden formula, every team member applies it slightly differently.</p></div></div>
+      <div class="card"><span class="dot dot-red"></span><div><h3>No audit trail when something looks off</h3><p>If a price looks wrong, there is no log showing which rule applied or which row from the source data drove it.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="solution" class="solution">
+  <div class="container">
+    <span class="eyebrow">The Fix</span>
+    <h2>Proposed Solution</h2>
+    <p>I will build a single Make.com scenario that runs end-to-end whenever a new cost file is dropped into your designated Google Drive folder. The scenario parses the file, calls your second data source via API, joins the two datasets on the keys you define, and runs every row through your pricing-rule logic exactly as specified.</p>
+    <p>Two output Google Sheets are written automatically. One holds the full internal dataset with cost, margin, rule applied, and audit fields. The other is a clean external-facing sheet exposing only the columns you approve. Both are timestamped and versioned so you always know which run produced which numbers.</p>
+    <p>The whole thing runs unattended. Your only input is uploading the cost file.</p>
+  </div>
+</section>
+
+<section id="outputs">
+  <div class="container">
+    <span class="eyebrow">Per Your Brief</span>
+    <h2>The Two Output Sheets</h2>
+    <p class="lead">Each run produces both sheets in parallel. The split is enforced inside Make, not by manually copying columns.</p>
+    <div class="outputs">
+      <div class="output-card">
+        <h3><svg><use href="#logo-gsheets"/></svg>Internal Sheet (Full Data)</h3>
+        <p>Everything your team needs to verify and audit each pricing decision.</p>
+        <ul>
+          <li>Source cost and supplier reference</li>
+          <li>Joined fields from the second data source</li>
+          <li>Applied pricing rule with rule ID</li>
+          <li>Calculated price, margin, and markup</li>
+          <li>Run timestamp and source filename</li>
+        </ul>
+      </div>
+      <div class="output-card external">
+        <h3><svg><use href="#logo-gsheets"/></svg>External Sheet (Clean View)</h3>
+        <p>Limited to the fields safe to share with customers or partners.</p>
+        <ul>
+          <li>Product / item identifier</li>
+          <li>Description fields you approve</li>
+          <li>Final price only</li>
+          <li>No cost, no margin, no internal codes</li>
+          <li>Effective-date column for clarity</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container">
+    <span class="eyebrow">The Process</span>
+    <h2>How This Will Work</h2>
+    <p class="lead">Six concrete steps inside one Make.com scenario.</p>
+    <div class="timeline">
+      <div class="step"><div class="num">1</div><h4>Google Drive watches the folder</h4><p>A new file in the designated folder fires the scenario within a minute of upload.</p></div>
+      <div class="step"><div class="num">2</div><h4>File parsed into structured rows</h4><p>Make pulls the cost data out of the upload (CSV, XLSX, or PDF table, depending on format).</p></div>
+      <div class="step"><div class="num">3</div><h4>Second data source pulled via API</h4><p>HTTP module fetches the matching records from your third-party system in the same run.</p></div>
+      <div class="step"><div class="num">4</div><h4>Datasets joined and rules applied</h4><p>Iterator runs each row through the pricing-rule logic exactly as you specify it, with rule ID logged.</p></div>
+      <div class="step"><div class="num">5</div><h4>Two sheets written in parallel</h4><p>Internal full-data sheet and external clean sheet both populated in the same run, timestamped.</p></div>
+      <div class="step"><div class="num">6</div><h4>Run notification and error handler</h4><p>You get a confirmation when the run succeeds. If anything fails, the scenario pauses and emails you the payload.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="container">
+    <span class="eyebrow">Architecture</span>
+    <h2>Automation Flow (Make.com)</h2>
+    <p class="lead">One primary scenario plus a small monitoring scenario keeps the system honest.</p>
+
+    <div class="flow">
+
+      <div class="scenario">
+        <h4>Scenario 1 · Cost File Uploaded to Pricing Sheets</h4>
+        <div class="nodes">
+          <span class="node trigger"><svg><use href="#logo-gdrive"/></svg>New file in Drive folder</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-make"/></svg>Parse file into rows</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-api"/></svg>Fetch second data source</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-rules"/></svg>Apply pricing rules</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-gsheets"/></svg>Write internal sheet</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-gsheets"/></svg>Write external sheet</span>
+        </div>
+      </div>
+
+      <div class="scenario">
+        <h4>Scenario 2 · Run Confirmation and Error Handling</h4>
+        <div class="nodes">
+          <span class="node trigger"><svg><use href="#logo-trigger"/></svg>Scenario 1 completes or fails</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-make"/></svg>Route by status</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-doc"/></svg>Log run to Sheets tab</span>
+          <span class="arrow">→</span>
+          <span class="node"><svg><use href="#logo-api"/></svg>Email on failure with payload</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="benefits">
+  <div class="container">
+    <span class="eyebrow">The Outcome</span>
+    <h2>What You Get</h2>
+    <div class="grid">
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>Pricing that updates itself</h3><p>Upload the cost file, walk away, both sheets are ready before you check back.</p></div></div></div>
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>One rules engine, applied identically every time</h3><p>The pricing logic lives in the scenario, not in someone's head.</p></div></div></div>
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>Clean separation between internal and external data</h3><p>Margins and internal codes can never accidentally land in the customer-facing sheet.</p></div></div></div>
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>Built-in audit trail</h3><p>Every output row shows the rule ID that produced it and the source file it came from.</p></div></div></div>
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>Failures get caught, not buried</h3><p>The scenario pauses and emails you the payload, instead of silently writing bad data.</p></div></div></div>
+      <div class="card pain"><div style="display:flex;gap:14px;align-items:flex-start"><span class="dot dot-green"></span><div><h3>Maintenance docs your team can actually use</h3><p>One short reference covering how to update rules, swap the API key, and re-run a failed file.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="container">
+    <span class="eyebrow">Why Me</span>
+    <h2>Why This Will Work</h2>
+    <div class="grid" style="grid-template-columns:1fr;max-width:780px">
+      <div class="card"><h3>Make.com is my primary platform</h3><p>I build Make scenarios full time, including Drive triggers, HTTP API modules, iterators, and Sheets integrations. Portfolio examples available on request.</p></div>
+      <div class="card"><h3>Rules-based logic is the core of every pricing build</h3><p>I have shipped pricing automations where the rules document was the contract. I follow the spec exactly and flag anything ambiguous before I build, not after.</p></div>
+      <div class="card"><h3>Third-party API work inside Make is well-trodden ground</h3><p>HTTP module, auth handling, pagination, retry logic, and error capture are standard parts of how I build.</p></div>
+      <div class="card"><h3>Google Sheets integration is a daily tool</h3><p>Multi-tab writes, batch updates, dynamic ranges, and conditional formatting all built repeatedly.</p></div>
+      <div class="card"><h3>I document for handoff</h3><p>You get a short maintenance doc and a Loom walkthrough so your team can update the rules without calling me.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="delivery" class="delivery">
+  <div class="container">
+    <span class="eyebrow">Schedule</span>
+    <h2>Delivery Plan</h2>
+    <p class="lead">Five working days, fixed price, no scope creep.</p>
+    <div class="timeline">
+      <div class="step"><div class="num">Day 1</div><h4>Spec review and connections</h4><p>Walk through the rules doc, sample cost file, and API credentials. Confirm field-mapping and the two output column lists.</p></div>
+      <div class="step"><div class="num">Day 2</div><h4>Drive trigger and file parsing</h4><p>Build the trigger, parse module, and validate against your real sample file.</p></div>
+      <div class="step"><div class="num">Day 3</div><h4>Third-party API and rules engine</h4><p>Wire up the second data source, join logic, and the full pricing-rules iterator.</p></div>
+      <div class="step"><div class="num">Day 4</div><h4>Both output sheets and error handler</h4><p>Internal and external sheets written, run log built, error-handling scenario activated.</p></div>
+      <div class="step"><div class="num">Day 5</div><h4>End-to-end test, docs, handoff</h4><p>Full dry run with your data, maintenance doc delivered, Loom walkthrough recorded.</p></div>
+    </div>
+    <div class="price-tag">
+      <span class="amount">$500</span>
+      <span class="label">fixed price · all deliverables included</span>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="container">
+    <div class="cta-box">
+      <span class="eyebrow">Ready to Start</span>
+      <h2>Next Step</h2>
+      <p>Share the rules document, a sample cost file, and the name of the third-party system. I will reply within 24 hours with confirmed field mappings and a start date.</p>
+      <a class="btn" href="https://www.upwork.com/messages/">Reply on Upwork</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Built by Flowtive · Fixed price proposal · 5-day delivery window
+</footer>
+
+</body>
+</html>
